@@ -1,133 +1,42 @@
-# Classification d'Images avec un Réseau de Neurones Convolutif (CNN)
+# Classification d'images avec un réseau de neurones convolutif
 
-## Contexte du Projet
+Reconnaître dix types de vêtements dans les images 28 × 28 de Fashion-MNIST, avec un petit CNN écrit en TensorFlow et Keras.
 
-Ce projet implémente un **réseau de neurones convolutif (CNN)** pour la classification d'images du dataset **Fashion-MNIST** à l'aide de **TensorFlow** et **Keras**.  
-L'objectif est de reconnaître automatiquement des articles vestimentaires à partir d'images en niveaux de gris.
+## Résultats
 
----
+| Mesure, sur 10 000 images de test | Valeur |
+|---|---|
+| Exactitude | 90,95 % |
+| Perte | 0,250 |
 
-## Stack Technique
+L'entraînement dure 10 époques sur 55 000 images, avec 5 000 images de validation (exactitude de validation : 91,6 %).
 
-- **Langage :** Python  
-- **Bibliothèques ML :** TensorFlow / Keras  
-- **Analyse et visualisation :** NumPy, Matplotlib, Seaborn  
-- **Outils :** Google Colab, Jira (planification et suivi du projet)
+## Modèle
 
----
+| Couche | Détails |
+|---|---|
+| `Conv2D` + `MaxPooling2D` + `Dropout` | 64 filtres 2 × 2, ReLU, 30 % |
+| `Conv2D` + `MaxPooling2D` + `Dropout` | 32 filtres 2 × 2, ReLU, 30 % |
+| `Flatten` + `Dense` + `Dropout` | 256 neurones, ReLU, 50 % |
+| `Dense` | 10 sorties, softmax |
 
-## Contenu du Projet
+- Pixels ramenés entre 0 et 1, étiquettes entières, perte `sparse_categorical_crossentropy`, optimiseur Adam.
+- `ModelCheckpoint` garde le meilleur modèle et `EarlyStopping` surveille `val_loss`.
+- Les classes portent des noms personnalisés, par exemple « Tatishirt » pour un tee-shirt ou « Taserwalt » pour un pantalon.
 
-### 1. Chargement et Préparation des Données
+## Démarrage
 
-- Chargement du dataset **Fashion-MNIST** via `tf.keras.datasets.fashion_mnist`
-- Visualisation d'exemples d'images et de leurs labels
-- Normalisation des pixels entre `0` et `1`
-- Séparation des ensembles :
-  - **Entraînement :** 55 000 images  
-  - **Validation :** 5 000 images  
-  - **Test :** 10 000 images  
-- Redimensionnement pour convenir à la couche `Conv2D` : `(28, 28, 1)`
-
----
-
-### 2. Dictionnaire des Classes
-
-| Label | Nom personnalisé |
-|:------:|------------------|
-| 0 | Tatishirt |
-| 1 | Taserwalt |
-| 2 | Pullover |
-| 3 | Talkswat |
-| 4 | Tal9biyat |
-| 5 | Tatalont |
-| 6 | Tatricot |
-| 7 | Tasberdilat |
-| 8 | Tasakt |
-| 9 | Boot |
-
----
-
-### 3. Structure du Répertoire
+Ouvrir [notebook.ipynb](notebook.ipynb) dans Google Colab, ou en local :
 
 ```bash
-├── notebook.ipynb    # Notebook Google Colab contenant le code complet
-├── README.md          # Documentation du projet
+git clone https://github.com/manalfarouq/Classification-d-Images-avec-un-Reseau-Neuronal.git
+cd Classification-d-Images-avec-un-Reseau-Neuronal
+pip install tensorflow numpy matplotlib seaborn jupyter
+jupyter notebook notebook.ipynb
 ```
----
-### 4. Architecture du modèle CNN
 
-Le modèle est construit avec l'API **Sequential** de Keras :
+Keras télécharge les données au premier lancement.
 
-| Couche | Type | Détails |
-|:-------|:------|:--------|
-| 1 | `Conv2D` | 64 filtres, taille 2x2, activation ReLU |
-| 2 | `MaxPooling2D` | Réduction de taille 2x2 |
-| 3 | `Dropout` | 30% des neurones désactivés |
-| 4 | `Conv2D` | 32 filtres, taille 2x2, activation ReLU |
-| 5 | `MaxPooling2D` | Réduction de taille 2x2 |
-| 6 | `Dropout` | 30% |
-| 7 | `Flatten` | Conversion des features en vecteur |
-| 8 | `Dense` | 256 neurones, activation ReLU |
-| 9 | `Dropout` | 50% |
-| 10 | `Dense` (sortie) | 10 neurones, activation Softmax |
+## Limites
 
----
-
-## Préparation des Données
-
-Le jeu de données utilisé est **Fashion-MNIST** (60 000 images d'entraînement et 10 000 images de test de 28x28 pixels).
-
-### 5. Processus Clé
-
-1.  **Chargement :** Via `tensorflow.keras.datasets.fashion_mnist`.
-2.  **Normalisation :** Les valeurs des pixels ont été divisées par $255.0$ pour obtenir des valeurs en virgule flottante dans l'intervalle $[0, 1]$, améliorant la convergence du modèle.
-3.  **Labels :** Les labels sont conservés sous forme **d'entiers** (0 à 9), ce qui dicte l'utilisation de la fonction de perte `sparse_categorical_crossentropy`.
-
----
-
-### 6. Compilation et entraînement
-
-- **Fonction de perte :** `sparse_categorical_crossentropy`  
-- **Optimiseur :** `Adam`  
-- **Métrique :** `accuracy`
-
-Deux *callbacks* sont utilisés :
-- `ModelCheckpoint` : sauvegarde du meilleur modèle.
-- `EarlyStopping` : arrêt automatique en cas de stagnation de la performance sur la validation.
-
----
-
-### 7. Détails de l'Architecture (résumé technique)
-
-| Couche | Type | Shape de Sortie | Activation | Rôle |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | `Flatten` | (None, 784) | N/A | Convertit $28 \times 28$ en vecteur $784$. |
-| 2 | `Dense` | (None, **128**) | **ReLU** | Couche cachée pour l'apprentissage des features. |
-| 3 | `Dense` | (None, **10**) | **Softmax** | Couche de sortie (10 classes), renvoie les probabilités. |
-
-
-
-### ⚡ Bonus : EarlyStopping
-
-Un callback `EarlyStopping` a été mis en place sur la métrique `val_loss` avec une patience de $3$ époques. Ceci a permis d'arrêter l'entraînement automatiquement lorsque la généralisation du modèle cessait de s'améliorer, prévenant ainsi le **surapprentissage (overfitting)**.
-
----
-
-## Résultats et Analyse
-
-### 8. Précision Finale
-
-Le modèle a atteint une précision de **91%** sur le jeu de test après **10** époques (grâce à l'EarlyStopping). L'objectif MVP est atteint.
-
----
-
-
-### 9. Évaluation du Modèle
-
-Après entraînement, le modèle est évalué sur l’ensemble de test.
-
-```python
-Test loss: 0.23  
-Test accuracy: 0.91
-```
+Fashion-MNIST contient des images propres, centrées et en niveaux de gris : le score ne dit rien de photos réelles. Le modèle entraîné n'est pas versionné.
